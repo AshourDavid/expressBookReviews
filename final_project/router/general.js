@@ -34,11 +34,19 @@ public_users.get('/',function (req, res) {
 
 // Get book details based on ISBN
 public_users.get('/isbn/:isbn',function (req, res) {
+
     let isbn = req.params.isbn;
     if(isbn){
         let isbnInt = parseInt(isbn);
         if(isbnInt && isbnInt <= 10 && isbnInt >= 1){
-            return res.status(200).json({isbnInt: books[isbnInt]});
+            let getBook = new Promise((resolve,reject) => {
+                setTimeout(()=> {
+                    resolve({isbnInt: books[isbnInt]});
+                }, 2000);
+            });
+            getBook.then(data => res.status(200).json(data))
+            .catch(data => res.status(500).json({message: "couldn't fetch the book"}));
+          
         }else{
             return res.status(403).json({message: "isbn must be a valid integer between 1 and 10"});
         }
