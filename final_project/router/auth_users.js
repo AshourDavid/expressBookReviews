@@ -15,8 +15,27 @@ const authenticatedUser = (username,password)=>{ //returns boolean
 
 //only registered users can login
 regd_users.post("/login", (req,res) => {
-  //Write your code here
-  return res.status(300).json({message: "Yet to be implemented"});
+    let {username ,password} = req.body;
+    let usernameTrimmed = username.trim();
+    let passwordTrimmed = password.trim();
+    if(!usernameTrimmed ||  !passwordTrimmed){
+        return res.status(404).json({message: "username and password must be provided"});
+    }
+    let loginStatus = users.some((value) => {
+        return (value.username === usernameTrimmed && value.password === passwordTrimmed);
+    });
+    if(loginStatus){
+       let accessToken = jwt.sign({
+           "username": usernameTrimmed
+        }, "tokensecretkey");
+        req.session.authorization = {
+            "accessToken": accessToken,
+            "username": usernameTrimmed
+        }; 
+        return res.status(200).json({message: "You logged in successfully"});
+    }else{
+        return res.status(403).json({message: "Wrong credentials"});
+    }
 });
 
 // Add a book review

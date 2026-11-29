@@ -15,7 +15,7 @@ public_users.post("/register", (req,res) => {
     if(users.includes(usernameTrimmed)){
         return res.status(403).json({message: "username already exists"});
     }
-    users.push({usernameTrimmed, passwordTrimmed});
+    users.push({username: usernameTrimmed,password: passwordTrimmed});
     return res.status(200).json({message: "you registered successfully. you can login now"});
 
 });
