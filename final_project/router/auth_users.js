@@ -40,8 +40,45 @@ regd_users.post("/login", (req,res) => {
 
 // Add a book review
 regd_users.put("/auth/review/:isbn", (req, res) => {
-  //Write your code here
-  return res.status(300).json({message: "Yet to be implemented"});
+    let isbn = req.params.isbn;
+    let {review} = req.body;
+    if(!review){
+        return res.status(404).json({message: "review must be provided"});
+    }
+    let reviewTrimmed = review.trim();
+    if(!reviewTrimmed){
+        return res.status(404).json({message: "filled review must be supplied"});
+    }
+
+    if(isbn){
+        let isbnInt = parseInt(isbn);
+        if(isbnInt && isbnInt <= 10 && isbnInt >= 1){
+          
+            books[isbnInt].reviews[req.session.authorization.username] =   reviewTrimmed;
+            return res.status(200).json({message: "review created/updated successfully"});
+        }else{
+            return res.status(403).json({message: "isbn must be a valid integer between 1 and 10"});
+        }
+    }else{
+        return res.status(404).json({message: "isbn must be provided"});
+    }
+});
+regd_users.delete("/auth/review/:isbn", (req,res) => {
+    let isbn = req.params.isbn;
+ 
+
+    if(isbn){
+        let isbnInt = parseInt(isbn);
+        if(isbnInt && isbnInt <= 10 && isbnInt >= 1){
+          
+          delete  books[isbnInt].reviews[req.session.authorization.username] ;
+            return res.status(200).json({message: "review deleted successfully"});
+        }else{
+            return res.status(403).json({message: "isbn must be a valid integer between 1 and 10"});
+        }
+    }else{
+        return res.status(404).json({message: "isbn must be provided"});
+    }
 });
 
 module.exports.authenticated = regd_users;
