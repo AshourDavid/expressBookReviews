@@ -61,11 +61,20 @@ public_users.get('/author/:author',function (req, res) {
     if(author){ 
         let trimAuthor = author.trim();
         let booksEntries = Object.entries(books);
-        let filteredBooksEntries = booksEntries.filter(([key,value]) => {
-            return value.author === trimAuthor;
+        let getBook = new Promise((resolve, reject) => {
+            setTimeout(() => {
+                let filteredBooksEntries = booksEntries.filter(([key,value]) => {
+                    return value.author === trimAuthor;
+                });
+               let booksObject = Object.fromEntries(filteredBooksEntries);
+               resolve(booksObject);
+            }, 2000);
         });
-       let booksObject = Object.fromEntries(filteredBooksEntries);
-       return res.status(200).json(booksObject);
+        getBook.then(data => res.status(200).json(data))
+        .catch(err => res.status(500).json({message: "couldn't fetch the book"}));
+        
+            // the function will return undefined but the request is open until response
+      
     }else{
         return res.status(404).json({message: "author must be provided"});
     }
@@ -77,10 +86,14 @@ public_users.get('/title/:title',function (req, res) {
     if(title){ 
         let trimTitle = title.trim();
         let booksEntries = Object.entries(books);
+
+
         let filteredBooksEntries = booksEntries.filter(([key,value]) => {
             return value.title === trimTitle;
         });
        let booksObject = Object.fromEntries(filteredBooksEntries);
+
+       
        return res.status(200).json(booksObject);
     }else{
         return res.status(404).json({message: "title must be provided"});
