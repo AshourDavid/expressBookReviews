@@ -18,8 +18,17 @@ public_users.get('/',function (req, res) {
 
 // Get book details based on ISBN
 public_users.get('/isbn/:isbn',function (req, res) {
-  //Write your code here
-  return res.status(300).json({message: "Yet to be implemented"});
+    let isbn = req.params.isbn;
+    if(isbn){
+        let isbnInt = parseInt(isbn);
+        if(isbnInt && isbnInt <= 10 && isbnInt >= 1){
+            return res.status(200).json({isbnInt: books[isbnInt]});
+        }else{
+            return res.status(403).json({message: "isbn must be a valid integer between 1 and 10"});
+        }
+    }else{
+        return res.status(404).json({message: "isbn must be provided"});
+    }
  });
   
 // Get book details based on author
