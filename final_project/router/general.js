@@ -87,14 +87,21 @@ public_users.get('/title/:title',function (req, res) {
         let trimTitle = title.trim();
         let booksEntries = Object.entries(books);
 
-
-        let filteredBooksEntries = booksEntries.filter(([key,value]) => {
-            return value.title === trimTitle;
+        let getBook = new Promise((resolve,reject) => {
+            let filteredBooksEntries = booksEntries.filter(([key,value]) => {
+                return value.title === trimTitle;
+            });
+           let booksObject = Object.fromEntries(filteredBooksEntries);
+            setTimeout(() => {
+                resolve(booksObject);
+            }, 2000);   
         });
-       let booksObject = Object.fromEntries(filteredBooksEntries);
+        getBook
+        .then(data => res.status(200).json(data))
+        .catch(err => res.status(500).json(err));
+        // function will return undefined but the request is still open until the response is sent
 
        
-       return res.status(200).json(booksObject);
     }else{
         return res.status(404).json({message: "title must be provided"});
     }
